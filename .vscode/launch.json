@@ -11,6 +11,20 @@
             "program": "${fileDirname}/${fileBasenameNoExtension}",
             "args": [],
             "cwd": "${workspaceRoot}"
+        },
+        {
+            "name": "Python: Debug LOB Script",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            // Using the absolute path you provided:
+            "python": "/Users/us279/Desktop/Coding/LOB - Project/LOB_ENV/bin/python",
+            "env": {
+                // Tells Python to find lob_engine.so inside the build folder
+                "PYTHONPATH": "${workspaceFolder}/build"
+            },
+            "justMyCode": true
         }
     ]
 }

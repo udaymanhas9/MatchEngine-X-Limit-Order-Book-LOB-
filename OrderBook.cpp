@@ -167,12 +167,25 @@ Quantity OrderBook::match_order(Quantity qty, bool is_bid) {
 
         // 5. Cleanup Empty Levels
         // If the level is drained, remove it from the map
-        if (best_level->order_count == 0) {
-            // Remove from the map
-            if (is_bid) bids.erase(best_level->price);
-            else asks.erase(best_level->price);
+        // if (best_level->order_count == 0) {
+        //     // Remove from the map
+        //     if (is_bid) bids.erase(best_level->price);
+        //     else asks.erase(best_level->price);
             
-            delete best_level; // Free the LimitLevel memory
+        //     delete best_level; // Free the LimitLevel memory
+        // }
+
+        if (best_level->order_count == 0) {
+            Price level_price = best_level->price;
+            
+            // If the incoming order was a BUY, we were matching against ASKS
+            if (is_bid) {
+                asks.erase(level_price);
+            } else {
+                bids.erase(level_price);
+            }
+            
+            delete best_level; 
         }
     }
 
