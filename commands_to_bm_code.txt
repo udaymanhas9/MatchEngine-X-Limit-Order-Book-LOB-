@@ -1,0 +1,6 @@
+To compile:
+clang++ -std=c++17 -O3 -g benchmark.cpp OrderBook.cpp -o lob_benchmark_optimized
+
+To becnhmark using sample:
+./lob_benchmark_optimized & P_ID=$!   
+sample $P_ID 1000 10 -file profile.txt

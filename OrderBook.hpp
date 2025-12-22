@@ -9,6 +9,7 @@ using Quantity = uint64_t;
 
 
 
+
 /**
  * @brief Represents a single order in the order book.
  *
@@ -41,6 +42,10 @@ struct Order {
      * @param q    Order quantity
      * @param bid true for buy orders, false for sell orders
      */
+    Order() 
+        : id(0), price(0), quantity(0), is_bid(false), 
+          next(nullptr), prev(nullptr), parent_limit(nullptr) {}
+
     Order(OrderId id, Price p, Quantity q, bool bid)
         : id(id), price(p), quantity(q), is_bid(bid),
           next(nullptr), prev(nullptr), parent_limit(nullptr) {}
@@ -116,6 +121,7 @@ struct LimitLevel {
 #include <map>
 #include <unordered_map>
 #include <iostream>
+#include <vector>
 
 class OrderBook {
 private:
@@ -132,7 +138,21 @@ private:
     // CRITICAL: This allows us to find an order to cancel without searching the tree.
     std::unordered_map<OrderId, Order*> order_lookup;
 
+    // === MEMORY OPTIMIZATION START ===
+    // We store orders in a contiguous block of memory.
+    // This improves Cache Locality (CPU pre-fetching).
+    std::vector<Order> order_pool;
+    size_t pool_cursor;
+    // === MEMORY OPTIMIZATION END ===
+
 public:
+    // Initialize the pool in the constructor
+    OrderBook() : pool_cursor(0) {
+        // Reserve 1 million orders. 
+        // CRITICAL: We use resize() not reserve() because we access by index immediately.
+        order_pool.resize(1000000); 
+    }
+
     void add_order(OrderId id, Price price, Quantity qty, bool is_bid);
     void cancel_order(OrderId id);
     Quantity match_order(Quantity qty, bool is_bid); // Market Order logic

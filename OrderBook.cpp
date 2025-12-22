@@ -68,7 +68,32 @@ void OrderBook::add_order(OrderId id, Price price, Quantity qty, bool is_bid) {
 
     // 2. Create the Order Object
     // Note: In a real HFT system, we would grab this from a memory pool, not 'new'
-    Order *new_order = new Order(id, price, qty, is_bid);
+    // Order *new_order = new Order(id, price, qty, is_bid);
+    // === OPTIMIZATION START ===
+    
+    // OLD SLOW WAY:
+    // Order *new_order = new Order(id, price, qty, is_bid);
+
+    // NEW FAST WAY (Naive Pool):
+    // 1. Check if we ran out of space (Buffer Overflow Protection)
+    if (pool_cursor >= order_pool.size()) {
+        // In a real system, we would have a more complex fallback.
+        // For benchmarking, we just stop or resizing here would CRASH the book 
+        // (because resizing invalidates all existing pointers).
+        return; 
+    }
+
+    // 2. Grab the pointer to the next slot in memory
+    Order* new_order = &order_pool[pool_cursor++];
+
+    // 3. Re-initialize the object (overwrite the default garbage data)
+    new_order->id = id;
+    new_order->price = price;
+    new_order->quantity = qty;
+    new_order->is_bid = is_bid;
+    new_order->next = nullptr;
+    new_order->prev = nullptr;
+    new_order->parent_limit = nullptr;
 
     // 3. Update the Hash Map
     order_lookup[id] = new_order;
@@ -110,7 +135,7 @@ void OrderBook::cancel_order(OrderId id) {
     order_lookup.erase(it);
 
     // 4. Free Memory
-    delete order;
+    // delete order;
 }
 
 
@@ -161,7 +186,7 @@ Quantity OrderBook::match_order(Quantity qty, bool is_bid) {
                 
                 // Remove from lookup map and free memory
                 order_lookup.erase(current_order->id);
-                delete current_order;
+                // delete current_order;
             }
         }
 
