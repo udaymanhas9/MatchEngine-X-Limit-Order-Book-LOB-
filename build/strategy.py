@@ -40,8 +40,8 @@ def run_simulation():
     # Simulation Parameters
     start_price = 10000.0  # Float, representing $100.00
     current_mid_price = start_price
-    n_steps = 1000
-    dt = 1/1000  # Time step
+    n_steps = 100
+    dt = 1/100  # Time step
     
     print(f"{'Step':<5} | {'Mid':<8} | {'Inv':<4} | {'Res Price':<9} | {'Bid':<8} | {'Ask':<8} | {'Spread'}")
     print("-" * 75)
